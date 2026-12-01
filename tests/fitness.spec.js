@@ -42,3 +42,70 @@ test('compact and desktop layout, offline reopen',async({page,context})=>{
  await page.reload();
  await expect(page.getByRole('heading',{name:'Push day'})).toBeVisible();
 });
+
+test('rotation, exercise history and corrections',async({page})=>{
+ page.on('dialog',d=>d.accept());
+ await page.goto('http://127.0.0.1:8000/');
+ await page.getByRole('button',{name:'Start Push'}).click();
+ await page.getByRole('button',{name:'Barbell bench press ＋',exact:true}).click();
+ await page.locator('input[data-field=kg]').fill('50');
+ await page.getByRole('button',{name:'Increase weight by 2.5',exact:true}).click();
+ await expect(page.locator('input[data-field=kg]')).toHaveValue('52.5');
+ await page.getByRole('button',{name:'Finish workout'}).click();
+ await expect(page.getByRole('heading',{name:'Pull day'})).toBeVisible();
+ await page.getByText('Workout history',{exact:true}).click();
+ await page.locator('.history-panel details details summary').first().click();
+ await page.getByRole('button',{name:'Edit workout',exact:true}).click();
+ await page.locator('input[data-field=kg]').fill('55');
+ await page.getByRole('button',{name:'Save workout changes'}).click();
+ await expect(page.getByRole('heading',{name:'Pull day'})).toBeVisible();
+ await page.getByRole('button',{name:'Start Pull'}).click();
+ await page.locator('#exercise').fill('Barbell bench press');
+ await page.locator('[data-action=addEx]').click();
+ await expect(page.locator('input[data-field=kg]')).toHaveValue('55');
+ await page.getByRole('button',{name:'Finish workout'}).click();
+ await expect(page.getByRole('heading',{name:'Legs day'})).toBeVisible();
+ await page.reload();
+ await expect(page.getByRole('heading',{name:'Legs day'})).toBeVisible();
+ await page.getByRole('button',{name:'Start Legs'}).click();
+ await page.getByRole('button',{name:'Front squat ＋',exact:true}).click();
+ await page.locator('input[data-field=kg]').fill('80');
+ await page.getByRole('button',{name:'Finish workout'}).click();
+ await expect(page.getByRole('heading',{name:'Push day'})).toBeVisible();
+ await page.getByRole('button',{name:'Start Push'}).click();
+ await expect(page.locator('input[data-field=kg]')).toHaveValue('55');
+});
+test('populated mobile sizing, entry recovery and diary navigation',async({page})=>{
+ await page.goto('http://127.0.0.1:8000/');
+ await page.getByRole('button',{name:'Start Push'}).click();
+ await page.getByRole('button',{name:'Barbell bench press ＋',exact:true}).click();
+ await page.locator('input[data-field=kg]').fill('52.5');
+ for(const width of [320,360,390,768,1440]){
+  await page.setViewportSize({width,height:800});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+  for(const el of await page.locator('.stepper button').all()){const box=await el.boundingBox();expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44)}
+ }
+ await page.getByRole('button',{name:'Nutrition'}).click();
+ await page.locator('#foodName').fill('Spaghetti');
+ await page.locator('#unit').fill('bowl');
+ await page.getByRole('button',{name:'Body',exact:true}).click();
+ await page.getByRole('button',{name:'Nutrition'}).click();
+ await expect(page.locator('#foodName')).toHaveValue('Spaghetti');
+ await expect(page.locator('#unit')).toHaveValue('bowl');
+ await page.getByRole('button',{name:'Add to diary'}).click();
+ await page.getByRole('button',{name:'Previous day',exact:true}).click();
+ await expect(page.getByText('Nothing logged yet.')).toBeVisible();
+ await page.getByRole('button',{name:'Go to today',exact:true}).click();
+ await expect(page.locator('.entry strong').getByText('Spaghetti')).toBeVisible();
+});
+test('invalid backup does not erase existing records',async({page})=>{
+ await page.goto('http://127.0.0.1:8000/');
+ await page.getByRole('button',{name:'Nutrition'}).click();
+ await page.locator('#foodName').fill('Apple');
+ await page.getByRole('button',{name:'Add to diary'}).click();
+ await page.getByRole('button',{name:'Settings',exact:true}).click();
+ await page.locator('#backup').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"v":1}')});
+ await expect(page.getByRole('status')).toContainText('Invalid or unsupported backup');
+ await page.getByRole('button',{name:'Nutrition'}).click();
+ await expect(page.locator('.entry strong').getByText('Apple')).toBeVisible();
+});

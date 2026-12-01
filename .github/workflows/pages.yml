@@ -31,6 +31,7 @@ jobs:
           npm install --no-save --package-lock=false @playwright/test@1.51.1
           npx playwright install --with-deps chromium
           python3 -m http.server 8000 > /tmp/fitness-http.log 2>&1 &
+          for i in {1..20}; do curl -fs http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
           npx playwright test tests/fitness.spec.js --workers=1
       - uses: actions/configure-pages@v5
         with:
@@ -45,4 +46,4 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deploy
       - name: Verify public entry point
-        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 "${{ steps.deploy.outputs.page_url }}" | grep 'v0.2.0'
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 "${{ steps.deploy.outputs.page_url }}" | grep 'v0.3.0'
