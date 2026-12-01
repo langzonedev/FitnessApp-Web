@@ -77,6 +77,7 @@ test('body measurement choices, goal, toggles, custom metric and undo',async({pa
 });
 
 test('dashboard first launch, quick logging, navigation and adaptive shell',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8000/');await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();await expect(page.locator('nav button')).toHaveCount(4);
  await page.getByRole('button',{name:'Start workout'}).click();await expect(page.getByRole('heading',{name:'Push day'})).toBeVisible();await page.goBack();await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
  await page.getByRole('button',{name:'Add food',exact:true}).click();await expect(page.locator('#foodName')).toBeVisible();await page.locator('#foodName').fill('Banana');await page.getByRole('button',{name:'Add to diary'}).click();
@@ -84,4 +85,5 @@ test('dashboard first launch, quick logging, navigation and adaptive shell',asyn
  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:800});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()}
  await expect(page.locator('nav')).toHaveCSS('flex-direction','column');await page.setViewportSize({width:360,height:800});await expect(page.locator('nav')).toHaveCSS('flex-direction','row');
  await page.getByRole('button',{name:'View progress'}).click();await expect(page.getByRole('heading',{name:'Progress',exact:true})).toBeVisible();
+ await page.goBack();await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();await page.goForward();await expect(page.getByRole('heading',{name:'Progress',exact:true})).toBeVisible();expect(errors).toEqual([]);
 });
