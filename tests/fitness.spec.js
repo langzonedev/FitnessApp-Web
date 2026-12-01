@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 test.use({viewport:{width:360,height:800}});
-const url='http://127.0.0.1:8000/';
+const url='http://127.0.0.1:8000/#workout';
 async function add(page,name){await page.getByRole('button',{name:'Add exercise',exact:false}).click();await page.locator('#pickerSearch').fill(name);await page.getByRole('button',{name,exact:true}).click()}
 async function choose(page,field,value,index=0){await page.locator('[data-action=openNumber][data-field='+field+']').nth(index).click();await page.locator('#pickerSearch').fill(String(value));await page.locator('#pickerOptions').getByRole('button',{name:String(value),exact:true}).click()}
 async function complete(page){await page.getByRole('button',{name:'Mark exercise complete'}).click();await page.getByRole('button',{name:'Finish workout',exact:true}).click()}
@@ -74,4 +74,14 @@ test('body measurement choices, goal, toggles, custom metric and undo',async({pa
  await expect(page.getByRole('heading',{name:'80.0 cm'})).toBeVisible();await page.getByRole('button',{name:'Undo last change'}).click();await expect(page.getByText('No measurements yet.',{exact:true})).toBeVisible();
  await page.reload();await page.getByRole('button',{name:'Body',exact:true}).click();await expect(page.getByRole('heading',{name:'80.0 kg'})).toBeVisible();await expect(page.getByRole('button',{name:'Waist',exact:true})).toBeVisible();
  for(const width of [320,360,768,1440]){await page.setViewportSize({width,height:800});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()}
+});
+
+test('dashboard first launch, quick logging, navigation and adaptive shell',async({page})=>{
+ await page.goto('http://127.0.0.1:8000/');await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();await expect(page.locator('nav button')).toHaveCount(4);
+ await page.getByRole('button',{name:'Start workout'}).click();await expect(page.getByRole('heading',{name:'Push day'})).toBeVisible();await page.goBack();await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
+ await page.getByRole('button',{name:'Add food',exact:true}).click();await expect(page.locator('#foodName')).toBeVisible();await page.locator('#foodName').fill('Banana');await page.getByRole('button',{name:'Add to diary'}).click();
+ await page.getByRole('button',{name:'Home',exact:true}).click();await page.getByRole('button',{name:'Log Banana',exact:true}).click();await expect(page.locator('.dashboard-food .dash-label')).toContainText('2 today');await page.getByRole('button',{name:'Undo',exact:true}).click();await expect(page.locator('.dashboard-food .dash-label')).toContainText('1 today');
+ for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:800});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()}
+ await expect(page.locator('nav')).toHaveCSS('flex-direction','column');await page.setViewportSize({width:360,height:800});await expect(page.locator('nav')).toHaveCSS('flex-direction','row');
+ await page.getByRole('button',{name:'View progress'}).click();await expect(page.getByRole('heading',{name:'Progress',exact:true})).toBeVisible();
 });
