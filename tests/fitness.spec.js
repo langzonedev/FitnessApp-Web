@@ -1,0 +1,44 @@
+const {test,expect}=require('@playwright/test');
+test.use({viewport:{width:360,height:800}});
+test('workout, nutrition, body and persistence',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:8000/');
+ await expect(page.getByRole('heading',{name:'Push day'})).toBeVisible();
+ await page.getByRole('button',{name:'Start Push'}).click();
+ await page.locator('#exercise').fill('Barbell bench press');
+ await page.locator('[data-action=addEx]').click();
+ await page.locator('input[data-field=kg]').fill('50');
+ await page.locator('input[data-field=reps]').fill('10');
+ await page.getByRole('button',{name:'＋ Add set'}).click();
+ await expect(page.locator('input[data-field=kg]')).toHaveCount(2);
+ await page.reload();
+ await expect(page.locator('input[data-field=kg]').first()).toHaveValue('50');
+ await page.getByRole('button',{name:'Finish workout'}).click();
+ await expect(page.getByRole('heading',{name:'Pull day'})).toBeVisible();
+ await page.getByRole('button',{name:'Nutrition'}).click();
+ await page.locator('#foodName').fill('Banana');
+ await page.getByRole('button',{name:'Add to diary'}).click();
+ await page.getByRole('button',{name:'Edit',exact:true}).click();
+ await page.locator('#qty').fill('2');
+ await page.getByRole('button',{name:'Save changes'}).click();
+ await expect(page.getByText('2 item',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Body',exact:true}).click();
+ await page.locator('#height').fill('180');
+ await page.getByRole('button',{name:'Save height'}).click();
+ await page.locator('#weight').fill('81');
+ await page.getByRole('button',{name:'Save weight'}).click();
+ await expect(page.getByRole('heading',{name:'25.0'})).toBeVisible();
+ await page.reload();
+ await page.getByRole('button',{name:'Body',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'81 kg'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ expect(errors).toEqual([]);
+});
+test('compact and desktop layout, offline reopen',async({page,context})=>{
+ for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:850});await page.goto('http://127.0.0.1:8000/');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();}
+ await page.evaluate(()=>navigator.serviceWorker.ready);
+ await page.reload();
+ await context.setOffline(true);
+ await page.reload();
+ await expect(page.getByRole('heading',{name:'Push day'})).toBeVisible();
+});

@@ -21,11 +21,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate JavaScript and manifest
+      - name: Validate source
         run: |
           node --check app.js
           node --check sw.js
           node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
+      - name: Browser regression gauntlet
+        run: |
+          npm install --no-save --package-lock=false @playwright/test@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8000 > /tmp/fitness-http.log 2>&1 &
+          npx playwright test tests/fitness.spec.js --workers=1
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -38,3 +44,5 @@ jobs:
           path: dist
       - uses: actions/deploy-pages@v4
         id: deploy
+      - name: Verify public entry point
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 "${{ steps.deploy.outputs.page_url }}" | grep 'v0.2.0'
