@@ -1,0 +1,2 @@
+# Acceptance
+Test empty launch; each split rotates only on completed session, not calendar time; override deliberate; same exercise history across splits; differing sets, add/remove, draft reload; food quantity and history, favourites, correction; body height/weight/BMI; export/restore validation; mobile/desktop, offline reopen and upgrade, storage failure, keyboard and screen reader. No production acceptance until exact candidate runtime and independent review pass.

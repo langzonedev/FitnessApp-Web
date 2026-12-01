@@ -1,0 +1,2 @@
+# Architecture
+Static dependency-free PWA, versioned local browser storage, no remote writes or telemetry. Browser origin is the data boundary; not encrypted application storage. Export/import JSON is user-controlled and contains sensitive records. Service worker caches only app shell. Private repository remains separate; no database or protected algorithms necessary for the first local-only candidate.

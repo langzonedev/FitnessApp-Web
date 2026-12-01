@@ -1,0 +1,2 @@
+# Product brief
+North star: effortless progressive overload. Choose a rolling split, resume next day regardless of rest, deliberately override via settings. Reuse previous routine and latest independent movement history; record individual sets; duplicate, edit, remove and add exercises. Food: chronological daily log, natural portions, reusable frequently used foods; optional history. Body: height, weight and BMI history. Three independent modules; no coaching, targets, macros, calories, notifications or accounts. Exercise library is expandable, not claimed exhaustive.

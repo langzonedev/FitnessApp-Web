@@ -1,0 +1,2 @@
+# Core adoption
+Adopted 2026-12-01: [Core revision](https://github.com/langzonedev/LangSystems-Core-Development/tree/715a0cbdfb3433c94feb4aaafabecde7b27aa9ff). Local-first web candidate, public presentation only, private backend deferred. LR-01: versioned shell; update lifecycle verification required. LR-10: empty workspace, correction and backup/restore; verification required. LR-03: exact candidate and gate evidence required. Roles consulted through their documented contracts in one execution, not independent agents. No production authority inferred.
