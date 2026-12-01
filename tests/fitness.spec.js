@@ -117,6 +117,7 @@ test('native select controls, search and custom entries',async({page})=>{
  await page.goto('http://127.0.0.1:8000/');
  await page.getByRole('button',{name:'Start Push'}).click();
  expect(await page.locator('#exercise').evaluate(e=>e.tagName)).toBe('SELECT');
+ expect((await page.locator('#exercise').boundingBox()).width).toBeGreaterThan(160);
  expect(await page.locator('datalist').count()).toBe(0);
  await page.getByText('Find an exercise by name',{exact:true}).click();
  await page.locator('#exerciseSearch').fill('triceps');
