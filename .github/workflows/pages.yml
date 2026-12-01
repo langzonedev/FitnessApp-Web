@@ -46,4 +46,4 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deploy
       - name: Verify public entry point
-        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 "${{ steps.deploy.outputs.page_url }}" | grep 'v0.3.0'
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 "${{ steps.deploy.outputs.page_url }}" | grep 'v0.4.0'

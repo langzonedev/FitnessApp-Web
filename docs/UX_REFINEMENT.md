@@ -3,3 +3,6 @@ North Star: effortless progressive overload. Core UX Designer, Developer, QA and
 
 ## Second refinement pass (v0.3.0)
 Source inspection found missing completed-workout correction, date-order ambiguity, narrow set targets, generic exercise suggestions, and loss of in-progress food input on tab navigation. Addressed with chronological lookup, rotation-preserving edits, contextual suggestions, 44px set controls and day navigation. Expanded browser gate covers these journeys and invalid backup rejection. Versioned cache and entry-point check updated. Existing data schema retained; editId optional. Source syntax checked before push. CI and target-device evidence are separate gates; no independent sign-off implied.
+
+## v0.4 — operator feedback
+Replaced exercise and portion suggestion menus with actual HTML selects, native keyboard interactions and grouped options; optional search filters the select, custom entries remain supported. Removed multi-button set steppers in favour of compact editable numeric rows; reduced panel density and repeated copy. Browser controls may open OS-native pickers on Android/iOS; no custom selection sheets are used. Regression suite exercises native select semantics and custom values. Physical-device visual acceptance remains open.

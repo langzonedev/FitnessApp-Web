@@ -5,7 +5,7 @@ test('workout, nutrition, body and persistence',async({page})=>{
  await page.goto('http://127.0.0.1:8000/');
  await expect(page.getByRole('heading',{name:'Push day'})).toBeVisible();
  await page.getByRole('button',{name:'Start Push'}).click();
- await page.locator('#exercise').fill('Barbell bench press');
+ await page.locator('#exercise').selectOption('Barbell bench press');
  await page.locator('[data-action=addEx]').click();
  await page.locator('input[data-field=kg]').fill('50');
  await page.locator('input[data-field=reps]').fill('10');
@@ -47,9 +47,10 @@ test('rotation, exercise history and corrections',async({page})=>{
  page.on('dialog',d=>d.accept());
  await page.goto('http://127.0.0.1:8000/');
  await page.getByRole('button',{name:'Start Push'}).click();
- await page.getByRole('button',{name:'Barbell bench press ＋',exact:true}).click();
+ await page.locator('#exercise').selectOption('Barbell bench press');
+ await page.locator('[data-action=addEx]').click();
  await page.locator('input[data-field=kg]').fill('50');
- await page.getByRole('button',{name:'Increase weight by 2.5',exact:true}).click();
+ await page.locator('input[data-field=kg]').fill('52.5');
  await expect(page.locator('input[data-field=kg]')).toHaveValue('52.5');
  await page.getByRole('button',{name:'Finish workout'}).click();
  await expect(page.getByRole('heading',{name:'Pull day'})).toBeVisible();
@@ -60,7 +61,7 @@ test('rotation, exercise history and corrections',async({page})=>{
  await page.getByRole('button',{name:'Save workout changes'}).click();
  await expect(page.getByRole('heading',{name:'Pull day'})).toBeVisible();
  await page.getByRole('button',{name:'Start Pull'}).click();
- await page.locator('#exercise').fill('Barbell bench press');
+ await page.locator('#exercise').selectOption('Barbell bench press');
  await page.locator('[data-action=addEx]').click();
  await expect(page.locator('input[data-field=kg]')).toHaveValue('55');
  await page.getByRole('button',{name:'Finish workout'}).click();
@@ -68,7 +69,8 @@ test('rotation, exercise history and corrections',async({page})=>{
  await page.reload();
  await expect(page.getByRole('heading',{name:'Legs day'})).toBeVisible();
  await page.getByRole('button',{name:'Start Legs'}).click();
- await page.getByRole('button',{name:'Front squat ＋',exact:true}).click();
+ await page.locator('#exercise').selectOption('Front squat');
+ await page.locator('[data-action=addEx]').click();
  await page.locator('input[data-field=kg]').fill('80');
  await page.getByRole('button',{name:'Finish workout'}).click();
  await expect(page.getByRole('heading',{name:'Push day'})).toBeVisible();
@@ -78,16 +80,17 @@ test('rotation, exercise history and corrections',async({page})=>{
 test('populated mobile sizing, entry recovery and diary navigation',async({page})=>{
  await page.goto('http://127.0.0.1:8000/');
  await page.getByRole('button',{name:'Start Push'}).click();
- await page.getByRole('button',{name:'Barbell bench press ＋',exact:true}).click();
+ await page.locator('#exercise').selectOption('Barbell bench press');
+ await page.locator('[data-action=addEx]').click();
  await page.locator('input[data-field=kg]').fill('52.5');
  for(const width of [320,360,390,768,1440]){
   await page.setViewportSize({width,height:800});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
-  for(const el of await page.locator('.stepper button').all()){const box=await el.boundingBox();expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44)}
+  for(const el of await page.locator('.set:not(.muted) input, .set:not(.muted) button').all()){const box=await el.boundingBox();expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44)}
  }
  await page.getByRole('button',{name:'Nutrition'}).click();
  await page.locator('#foodName').fill('Spaghetti');
- await page.locator('#unit').fill('bowl');
+ await page.locator('#unit').selectOption('bowl');
  await page.getByRole('button',{name:'Body',exact:true}).click();
  await page.getByRole('button',{name:'Nutrition'}).click();
  await expect(page.locator('#foodName')).toHaveValue('Spaghetti');
@@ -108,4 +111,31 @@ test('invalid backup does not erase existing records',async({page})=>{
  await expect(page.getByRole('status')).toContainText('Invalid or unsupported backup');
  await page.getByRole('button',{name:'Nutrition'}).click();
  await expect(page.locator('.entry strong').getByText('Apple')).toBeVisible();
+});
+
+test('native select controls, search and custom entries',async({page})=>{
+ await page.goto('http://127.0.0.1:8000/');
+ await page.getByRole('button',{name:'Start Push'}).click();
+ expect(await page.locator('#exercise').evaluate(e=>e.tagName)).toBe('SELECT');
+ expect(await page.locator('datalist').count()).toBe(0);
+ await page.getByText('Find an exercise by name',{exact:true}).click();
+ await page.locator('#exerciseSearch').fill('triceps');
+ await page.locator('#exercise').selectOption('Triceps pushdown');
+ await page.locator('[data-action=addEx]').click();
+ await expect(page.getByRole('heading',{name:'Triceps pushdown'})).toBeVisible();
+ await page.locator('#exercise').selectOption('__custom__');
+ await page.locator('#customExercise').fill('Custom press');
+ await page.locator('[data-action=addEx]').click();
+ await expect(page.getByRole('heading',{name:'Custom press'})).toBeVisible();
+ await page.getByRole('button',{name:'Nutrition'}).click();
+ expect(await page.locator('#unit').evaluate(e=>e.tagName)).toBe('SELECT');
+ await page.locator('#foodName').fill('Nuts');
+ await page.locator('#unit').selectOption('__custom__');
+ await page.locator('#customPortion').fill('small packet');
+ await page.getByRole('button',{name:'Add to diary'}).click();
+ await expect(page.getByText('1 small packet',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Edit',exact:true}).click();
+ await expect(page.locator('#unit')).toHaveValue('small packet');
+ await page.getByRole('button',{name:'Save changes'}).click();
+ await expect(page.getByText('1 small packet',{exact:true})).toBeVisible();
 });
